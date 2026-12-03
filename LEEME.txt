@@ -1,0 +1,71 @@
+HOTEL BRISA MARINA - PROYECTO BASE (PRÁCTICA EP3)
+================================================
+
+Ejecución: clase cl.duoc.brisamarina.Launcher (o mvn javafx:run).
+Mientras no asignes tu implementación de HabitacionDAO, la ventana se abre
+y el área de mensajes indica que aún no hay una implementación asignada.
+
+
+ESTRUCTURA
+----------
+cl.duoc.brisamarina
+  Launcher, App              Inicio de la aplicación (no modificar).
+  model/                     Habitacion, Suite, Estandar, ConDesayuno (no modificar).
+  dao/                       HabitacionDAO y PersistenciaException (no modificar).
+  conexion/ConexionBD        Datos de conexión: COMPLETAR.
+  controller/MainController  Controlador de la ventana: asignar el DAO
+                             (marca "PRÁCTICA"); no modificar el resto.
+resources/cl/duoc/brisamarina/view
+  main-view.fxml             Ventana principal (no modificar).
+pom.xml                      Agregar el conector JDBC (marca "PRÁCTICA").
+scripts/                     brisamarina_mysql.sql y brisamarina_oracle.sql:
+                             ejecuta el de tu motor (no modificar).
+
+
+MODELO
+------
+Habitacion (abstracta)
+  int getId() / void setId(int id)              0 mientras no está almacenada.
+  String getCodigo() / setCodigo(String)        No nulo ni vacío.
+  int getCapacidad() / setCapacidad(int)        Entre 1 y 6 huéspedes.
+  double getSuperficie() / setSuperficie(double) Mayor que cero (m²).
+  String getTipo()                              "Suite" o "Estándar".
+  double calcularCostoNoche()                   Costo por noche, en pesos.
+  Los set lanzan IllegalArgumentException con un mensaje si el dato es inválido.
+
+Suite extends Habitacion implements ConDesayuno
+  Suite(String codigo, int capacidad, double superficie, String vista,
+        boolean reservaAnticipada, boolean desayunoIncluido)
+  String getVista() / setVista(String)          No nula ni vacía.
+  boolean isReservaAnticipada() / setReservaAnticipada(boolean)
+  boolean isDesayunoIncluido() / setDesayunoIncluido(boolean)
+  Costo: $120.000; +20% si no es reserva anticipada.
+
+Estandar extends Habitacion
+  Estandar(String codigo, int capacidad, double superficie, int camas)
+  int getCamas() / setCamas(int)                Mayor que cero.
+  Costo: $60.000; +10% si tiene más de 2 camas.
+
+ConDesayuno (interfaz)
+  boolean isDesayunoIncluido()
+  void setDesayunoIncluido(boolean)
+
+
+ACCESO A DATOS
+--------------
+HabitacionDAO (interfaz)
+  List<Habitacion> obtenerTodos()   Todas las habitaciones, cada una como Suite o
+                                    Estandar, con todos sus datos y su id.
+  void insertar(Habitacion h)       Guarda una habitación nueva (el id lo genera la BD).
+  void actualizar(Habitacion h)     Modifica la habitación con el mismo id.
+  void eliminar(int id)             Elimina la habitación con ese id.
+  Todas lanzan PersistenciaException si la operación no puede completarse.
+
+PersistenciaException(String mensaje)
+PersistenciaException(String mensaje, Throwable causa)
+  La ventana muestra getMessage() en el área de mensajes.
+
+ConexionBD
+  static Connection getConnection() throws SQLException
+  Entrega una conexión abierta con los datos URL, USUARIO y CLAVE.
+  Quien la utiliza debe cerrarla.
